@@ -3,10 +3,11 @@ import {
   calculateAllSemCgpa,
   calculateExpectedMarks,
   calculateGpa,
+  calculateKtuPercentage,
   calculateQuickCgpa,
   calculateRequiredFat,
   calculateTargetCgpa,
-} from './math.js?v=1';
+} from './math.js?v=2';
 import {
   ANNOUNCEMENT_BANNER,
   pickNextPromo,
@@ -87,6 +88,12 @@ export function resolveGiscusTheme(mode) {
   if (mode === 'light') return 'light';
   if (mode === 'dark') return 'dark';
   return 'preferred_color_scheme';
+}
+
+export function percentageNote(universityId, { cgpa, percentage }) {
+  if (universityId !== 'ktu') return ` · ~${percentage}%`;
+  const equivalent = calculateKtuPercentage(cgpa);
+  return equivalent === null ? '' : ` · ${equivalent}% (KTU B.Tech 2015, 2019 and 2024 schemes)`;
 }
 
 export function getScoreBand(tab, score) {
@@ -1514,11 +1521,6 @@ function initApp() {
       : { res: strict, unfinished: [] };
   }
 
-  // KTU's percentage formula depends on the student's scheme, so none is shown there.
-  function percentageNote(percentage) {
-    return config.id === 'ktu' ? '' : ` · ~${percentage}%`;
-  }
-
   const ROUNDING_NOTE = ' · Rounded to 2 decimal places';
 
   function unfinishedNote(unfinished) {
@@ -1700,7 +1702,7 @@ function initApp() {
         gpaValueEl,
         gpaMetaEl,
         res.formatted,
-        `${res.courseCount} ${courseWord} · ${res.totalCredits} credits${percentageNote(res.percentage)}${ROUNDING_NOTE}${unfinishedNote(unfinished)}`,
+        `${res.courseCount} ${courseWord} · ${res.totalCredits} credits${percentageNote(config.id, res)}${ROUNDING_NOTE}${unfinishedNote(unfinished)}`,
         { scroll: isSubmit }
       );
       const gpaActions =
@@ -1957,7 +1959,7 @@ function initApp() {
         quickValueEl,
         quickMetaEl,
         res.formatted,
-        `${res.totalCredits} total credits${percentageNote(res.percentage)}${ROUNDING_NOTE}`,
+        `${res.totalCredits} total credits${percentageNote(config.id, res)}${ROUNDING_NOTE}`,
         { scroll: isSubmit }
       );
       const quickActions = [
@@ -2430,7 +2432,7 @@ function initApp() {
         allSemValueEl,
         allSemMetaEl,
         res.formatted,
-        `${res.semesterCount} ${semWord} · ${res.totalCredits} credits${percentageNote(res.percentage)}${ROUNDING_NOTE}${unfinishedNote(unfinished)}`,
+        `${res.semesterCount} ${semWord} · ${res.totalCredits} credits${percentageNote(config.id, res)}${ROUNDING_NOTE}${unfinishedNote(unfinished)}`,
         { scroll: isSubmit }
       );
       const allSemActions = [
