@@ -1032,12 +1032,19 @@ test('every university is wired into the target page, sitemaps, offline cache an
   }
 });
 
-test('college pages offer Target CGPA for their own university, outside the tablist', () => {
+test('college mode tabs control their panels and Target CGPA stays outside the tablist', () => {
   for (const [file, uni] of [['anna-university', 'anna'], ['ktu', 'ktu'], ['srm', 'srm'], ['vtu', 'vtu']]) {
     const html = readRepoFile(`college/${file}.html`);
     assert.ok(html.includes(`data-tab="target" href="${resolveCalculatorHref(uni, 'target')}"`), file);
     const tablist = html.match(/<div class="mode-tablist" role="tablist"[\s\S]*?<\/div>/)[0];
-    assert.equal((tablist.match(/role="tab"/g) || []).length, 3);
+    const tabs = tablist.match(/<button\b[^>]*role="tab"[^>]*>/g) || [];
+    assert.equal(tabs.length, 3, file);
+    for (const tab of tabs) {
+      const mode = tab.match(/data-tab="(\w+)"/)?.[1];
+      assert.ok(mode && tab.includes(`aria-controls="${mode}"`), `${file}: tab must control its ${mode} panel`);
+      const panel = html.match(new RegExp(`<section\\b[^>]*id="${mode}"[^>]*>`))?.[0];
+      assert.ok(panel?.includes('role="tabpanel"'), `${file}: missing ${mode} tabpanel`);
+    }
     assert.doesNotMatch(tablist, /<a /);
   }
 });
